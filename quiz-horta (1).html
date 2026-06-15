@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz: Horta e Cultivo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark:   #0F6E56;
+      --green-main:   #1D9E75;
+      --green-light:  #EAF3DE;
+      --green-mid:    #97C459;
+      --green-text:   #3B6D11;
+      --red-light:    #FCEBEB;
+      --red-mid:      #F09595;
+      --red-text:     #A32D2D;
+      --bg:           #F6FAF7;
+      --surface:      #FFFFFF;
+      --border:       #D3E8DA;
+      --text:         #1A2E20;
+      --text-muted:   #5A7A63;
+      --radius-md:    10px;
+      --radius-lg:    16px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    /* HEADER */
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .quiz-header .badge {
+      display: inline-block;
+      background: var(--green-light);
+      color: var(--green-text);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .quiz-header p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* PROGRESS */
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-bg {
+      height: 7px;
+      background: var(--border);
+      border-radius: 99px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--green-main);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    .q-counter {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--green-main);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .q-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.55;
+      margin-bottom: 1.5rem;
+    }
+
+    /* OPTIONS */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      width: 100%;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: #EDF7F1;
+      border-color: var(--green-main);
+      transform: translateX(2px);
+    }
+
+    .opt-letter {
+      font-weight: 700;
+      font-size: 12px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .opt-btn.correct {
+      background: var(--green-light);
+      border-color: var(--green-mid);
+    }
+
+    .opt-btn.correct .opt-letter {
+      background: var(--green-main);
+      border-color: var(--green-main);
+      color: #fff;
+    }
+
+    .opt-btn.wrong {
+      background: var(--red-light);
+      border-color: var(--red-mid);
+    }
+
+    .opt-btn.wrong .opt-letter {
+      background: #E24B4A;
+      border-color: #E24B4A;
+      color: #fff;
+    }
+
+    .opt-btn:disabled { cursor: default; transform: none; }
+
+    /* FEEDBACK */
+    .feedback {
+      margin-top: 1.1rem;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+
+    .feedback.ok {
+      background: var(--green-light);
+      color: var(--green-text);
+      border: 1px solid var(--green-mid);
+    }
+
+    .feedback.err {
+      background: var(--red-light);
+      color: var(--red-text);
+      border: 1px solid var(--red-mid);
+    }
+
+    /* NEXT BUTTON */
+    .next-btn {
+      margin-top: 1.25rem;
+      width: 100%;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      background: var(--green-main);
+      color: #fff;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: none;
+      transition: background 0.15s;
+    }
+
+    .next-btn:hover { background: var(--green-dark); }
+    .next-btn.show { display: block; }
+
+    /* RESULT */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    .result-icon { font-size: 52px; margin-bottom: 1rem; }
+
+    .result-score {
+      font-size: 52px;
+      font-weight: 800;
+      color: var(--green-main);
+      line-height: 1;
+    }
+
+    .result-total {
+      font-size: 22px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .result-pct {
+      display: inline-block;
+      margin: 12px 0;
+      background: var(--green-light);
+      color: var(--green-text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 16px;
+      border-radius: 99px;
+    }
+
+    .result-msg {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin: 1rem 0 1.75rem;
+      line-height: 1.6;
+    }
+
+    .result-bars {
+      text-align: left;
+      margin-bottom: 1.75rem;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .bar-label { width: 60px; flex-shrink: 0; }
+
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill-green { height: 100%; background: var(--green-main); border-radius: 99px; }
+    .bar-fill-red   { height: 100%; background: #E24B4A; border-radius: 99px; }
+    .bar-count { width: 20px; text-align: right; font-weight: 600; color: var(--text); }
+
+    .restart-btn {
+      padding: 13px 36px;
+      border-radius: var(--radius-md);
+      background: var(--green-main);
+      color: #fff;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .restart-btn:hover { background: var(--green-dark); }
+
+    /* RESPONSIVE */
+    @media (max-width: 480px) {
+      .card, .result-card { padding: 1.25rem; }
+      .q-text { font-size: 15px; }
+      .quiz-header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="quiz-header">
+    <div class="badge">🌱 Horticultura</div>
+    <h1>Quiz: Horta e Cultivo</h1>
+    <p>Teste seus conhecimentos sobre plantio e cuidados com a horta</p>
+  </div>
+
+  <div class="progress-row">
+    <span class="progress-label" id="prog-label">Pergunta 1 de 12</span>
+    <span class="progress-label" id="score-label">0 corretas</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="prog-fill" style="width: 0%"></div>
+  </div>
+
+  <div id="q-area"></div>
+</div>
+
+<script>
+  const questions = [
+    {
+      q: "Qual é a quantidade mínima de luz solar que a maioria das hortaliças precisa por dia?",
+      opts: ["2 horas", "4 horas", "De 6 a 8 horas", "Menos de 1 hora"],
+      ans: 2
+    },
+    {
+      q: "Qual tipo de solo é considerado ideal para o cultivo de hortaliças?",
+      opts: ["Muito argiloso e úmido", "Arenoso, sem matéria orgânica", "Fofo, bem drenado e rico em matéria orgânica", "Rochoso e seco"],
+      ans: 2
+    },
+    {
+      q: "O que é adubo orgânico?",
+      opts: ["Produto químico fabricado em indústria", "Material de origem natural, como esterco curtido ou composto", "Areia misturada com pedras", "Água com sal adicionado"],
+      ans: 1
+    },
+    {
+      q: "Qual prática ajuda a evitar pragas sem usar venenos?",
+      opts: ["Deixar o solo sempre encharcado", "Plantar espécies que se protegem mutuamente", "Não limpar a área ao redor das plantas", "Colocar muito adubo químico"],
+      ans: 1
+    },
+    {
+      q: "Qual o principal objetivo da adubação?",
+      opts: ["Aumentar a quantidade de água na terra", "Fornecer nutrientes para o crescimento das plantas", "Diminuir a luz que chega às folhas", "Acelerar o aparecimento de doenças"],
+      ans: 1
+    },
+    {
+      q: "Em geral, qual é a melhor forma de saber se é hora de regar?",
+      opts: ["Regar sempre no mesmo horário, sem verificar", "Molhar muito forte até sair água da base", "Enfiar o dedo na terra: se estiver seco superficialmente, regar", "Esperar as folhas ficarem murchas todos os dias"],
+      ans: 2
+    },
+    {
+      q: "Qual dessas hortaliças é considerada mais fácil para iniciantes cultivarem?",
+      opts: ["Alcachofra", "Alface", "Aspargo", "Brócolis muito exigente"],
+      ans: 1
+    },
+    {
+      q: "Por que é importante deixar espaço adequado entre uma planta e outra?",
+      opts: ["Para facilitar a colheita apenas", "Para evitar competição por luz, água e nutrientes", "Para que as pragas não passem de uma para outra", "Porque as raízes não crescem se tocarem"],
+      ans: 1
+    },
+    {
+      q: "Qual é a função principal do composto orgânico na horta?",
+      opts: ["Matar todas as pragas do solo", "Melhorar a estrutura, a drenagem e a fertilidade da terra", "Deixar a terra mais dura e seca", "Substituir completamente a necessidade de água"],
+      ans: 1
+    },
+    {
+      q: "Em regiões de clima quente como o Maranhão, qual horário é geralmente o melhor para regar?",
+      opts: ["Meio‑dia, com sol forte", "No final da tarde ou início da manhã", "No meio da noite, sempre", "Qualquer hora, não faz diferença"],
+      ans: 1
+    },
+    {
+      q: "O que pode causar o aparecimento de fungos e manchas nas folhas?",
+      opts: ["Regar diretamente no solo e só", "Excesso de umidade e pouca circulação de ar", "Muito vento e pouca água", "Solo muito rico em nutrientes"],
+      ans: 1
+    },
+    {
+      q: "Qual prática ajuda a conservar a umidade do solo por mais tempo?",
+      opts: ["Capinar totalmente e deixar a terra exposta", "Colocar cobertura morta (palha, folhas secas) sobre o solo", "Regar com muita força e frequência", "Usar apenas adubo químico concentrado"],
+      ans: 1
+    }
+  ];
+
+  const letters = ["A", "B", "C", "D"];
+  let current = 0, score = 0, answered = false;
+
+  function updateProgress() {
+    const pct = (current / questions.length) * 100;
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = current < questions.length
+      ? `Pergunta ${current + 1} de ${questions.length}`
+      : `Concluído!`;
+    document.getElementById('score-label').textContent = `${score} corretas`;
+  }
+
+  function render() {
+    const area = document.getElementById('q-area');
+    if (current >= questions.length) { showResult(area); updateProgress(); return; }
+    updateProgress();
+    answered = false;
+    const q = questions[current];
+    area.innerHTML = `
+      <div class="card">
+        <div class="q-counter">Pergunta ${current + 1} / ${questions.length}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="options">
+          ${q.opts.map((o, i) => `
+            <button class="opt-btn" id="opt${i}" onclick="pick(${i})">
+              <span class="opt-letter">${letters[i]}</span>
+              <span>${o}</span>
+            </button>`).join('')}
+        </div>
+        <div class="feedback" id="fb"></div>
+        <button class="next-btn" id="nxt" onclick="next()">
+          ${current === questions.length - 1 ? 'Ver resultado →' : 'Próxima pergunta →'}
+        </button>
+      </div>`;
+  }
+
+  function pick(i) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+    const fb = document.getElementById('fb');
+    if (i === q.ans) {
+      score++;
+      document.getElementById('opt' + i).classList.add('correct');
+      fb.className = 'feedback ok show';
+      fb.textContent = '✓ Correto! Muito bem!';
+    } else {
+      document.getElementById('opt' + i).classList.add('wrong');
+      document.getElementById('opt' + q.ans).classList.add('correct');
+      fb.className = 'feedback err show';
+      fb.textContent = `✗ Incorreto. A resposta certa é ${letters[q.ans]}: ${q.opts[q.ans]}`;
+    }
+    document.getElementById('nxt').classList.add('show');
+    updateProgress();
+  }
+
+  function next() { current++; render(); }
+
+  function showResult(area) {
+    const erros = questions.length - score;
+    const pct = Math.round((score / questions.length) * 100);
+    const scorePct = (score / questions.length) * 100;
+    const erroPct  = (erros / questions.length) * 100;
+    let icon = '🌱', msg = '';
+    if (pct === 100)      { icon = '🏆'; msg = 'Perfeito! Você domina tudo sobre horticultura!'; }
+    else if (pct >= 75)   { icon = '🌿'; msg = 'Muito bem! Você tem ótimos conhecimentos sobre a horta.'; }
+    else if (pct >= 50)   { icon = '🌾'; msg = 'Bom resultado! Continue aprendendo sobre cultivo.'; }
+    else                   { icon = '🪴'; msg = 'Continue estudando! A horta tem muito a te ensinar.'; }
+
+    area.innerHTML = `
+      <div class="result-card">
+        <div class="result-icon">${icon}</div>
+        <div class="result-score">${score}<span class="result-total">/${questions.length}</span></div>
+        <div class="result-pct">${pct}% de acertos</div>
+        <div class="result-msg">${msg}</div>
+        <div class="result-bars">
+          <div class="bar-row">
+            <span class="bar-label">Acertos</span>
+            <div class="bar-track"><div class="bar-fill-green" style="width:${scorePct}%"></div></div>
+            <span class="bar-count">${score}</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Erros</span>
+            <div class="bar-track"><div class="bar-fill-red" style="width:${erroPct}%"></div></div>
+            <span class="bar-count">${erros}</span>
+          </div>
+        </div>
+        <button class="restart-btn" onclick="restart()">Tentar novamente</button>
+      </div>`;
+  }
+
+  function restart() {
+    current = 0;
+    score = 0;
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
